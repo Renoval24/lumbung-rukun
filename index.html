@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1714">
+<title>Lumbung Rukun</title>
+<style>
+:root{
+  --bg:#0E1714; --card:#16231F; --line:#243630; --text:#E6F0EC; --muted:#93A8A0;
+  --mint:#6FD3A8; --mint-ink:#0B2A1F; --amber:#E0A84B; --red:#E88B80; --green:#6FD3A8;
+  --amber-bg:#2B2413; --shadow:none;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#F2F7F5; --card:#FFFFFF; --line:#D9E5E0; --text:#10221C; --muted:#586E66;
+    --mint:#3FB88A; --mint-ink:#062416; --amber:#9A6A12; --red:#B3382C; --green:#1D8A5F;
+    --amber-bg:#FBF3DF; --shadow:0 1px 2px rgba(16,34,28,.08); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+body{min-height:100vh;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+h1{font-size:24px;line-height:1.2;margin:0;letter-spacing:-.01em}
+h2{font-size:16px;margin:0 0 10px}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+.top{padding-top:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.brand p{color:var(--muted);font-size:13px;margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.pill{border:1px solid currentColor;border-radius:999px;padding:3px 12px;font-size:12px;white-space:nowrap}
+.pill.ok{color:var(--green)} .pill.off{color:var(--amber)} .pill.view{color:var(--amber)} .pill.demo{color:var(--red)}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;color:var(--muted)}
+
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:10px -16px 14px;padding:0 16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:10px 12px;font-size:15px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--text);border-color:var(--mint)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:26px;font-weight:700;margin-top:4px}
+.sub{font-size:12.5px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.sub b{color:var(--text);font-weight:600}
+.hero{background:var(--mint);color:var(--mint-ink);border-color:transparent}
+.hero .label{color:var(--mint-ink);opacity:.75}
+.hero .big{font-size:36px}
+.hero p.note{font-size:12.5px;margin-top:10px;line-height:1.45;opacity:.85}
+.amber{background:var(--amber-bg);border-color:var(--amber)}
+.amber .label,.amber .big{color:var(--amber)}
+
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .l{min-width:0}
+.row .name{font-weight:600}
+.row .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.row .r{text-align:right;flex:none}
+.amt{font-weight:600}
+.in{color:var(--green)} .out{color:var(--red)} .warn{color:var(--amber)}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:1px 7px;margin-right:6px;border:1px solid var(--line);color:var(--muted)}
+.tag.t-TABUNGAN,.tag.t-BAYAR_HUTANG{color:var(--green);border-color:var(--green)}
+.tag.t-AMBIL,.tag.t-HUTANG{color:var(--red);border-color:var(--red)}
+.tag.t-BAGI_BUNGA{color:var(--amber);border-color:var(--amber)}
+.cancelled{opacity:.55}
+.cancelled .amt{text-decoration:line-through}
+button.row{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;padding:11px 0}
+button.row:first-of-type{border-top:0}
+
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.filters label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+select,input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.check{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:26px 8px;font-size:14px}
+
+.login{margin-top:12vh}
+.login .card{padding:20px}
+.login label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.btn{width:100%;margin-top:14px;background:var(--mint);color:var(--mint-ink);border:0;border-radius:12px;padding:12px;font-weight:700}
+.btn[disabled]{opacity:.6}
+.err{color:var(--red);font-size:13.5px;margin-top:10px;min-height:1.2em}
+.hint{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.5}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:85vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kv:first-of-type{border-top:0}
+.kv span:first-child{color:var(--muted)}
+.kv span:last-child{text-align:right}
+.logitem{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.logitem .meta{font-size:12px;color:var(--muted);margin-bottom:3px}
+footer{margin-top:28px;text-align:center;color:var(--muted);font-size:11.5px;opacity:.75;line-height:1.7}
+.skeleton{color:var(--muted);text-align:center;padding:40px 0}
+.banner{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lumbung Rukun">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<div class="wrap" id="root"></div>
+
+<script type="module">
+/* ================= PENGATURAN (ISI SEBELUM DIUNGGAH) ================= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAE2mbQu3AaBGIywSjPfmQQ6OB1ikNlojY",
+  authDomain: "lumbung-rukun.firebaseapp.com",
+  projectId: "lumbung-rukun",
+  appId: "1:217719031470:web:815fa97484532bd98bcf3f"
+};
+const MEMBER_EMAIL = "anggota@lumbungrukun.id";   // email akun anggota di Firebase Authentication
+const APP_VERSION = "1.0";
+/* ===================================================================== */
+
+const FB_VER = "10.14.1";
+const DEMO = FIREBASE_CONFIG.apiKey.startsWith("ISI") || new URLSearchParams(location.search).has("demo");
+
+const JENIS = {
+  TABUNGAN:     {label:"Tabungan",     sign:+1},
+  AMBIL:        {label:"Ambil",        sign:-1},
+  HUTANG:       {label:"Hutang",       sign:-1},
+  BAYAR_HUTANG: {label:"Bayar hutang", sign:+1},
+  BAGI_BUNGA:   {label:"Bagi bunga",   sign:-1}
+};
+const AKSI = {
+  TAMBAH:"Tambah", UBAH:"Ubah", BATALKAN:"Batalkan", ANGGOTA_TAMBAH:"Anggota baru",
+  ANGGOTA_HAPUS:"Anggota dihapus", BUNGA_BAWAAN_UBAH:"Bunga bawaan", BAGI_BUNGA:"Bagi bunga",
+  IMPOR:"Impor", GANTI_PASSWORD:"Ganti password"
+};
+
+/* ---------- util ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const rp = n => "Rp " + num(n);
+const dtf = new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const tgl = d => {
+  if(!d) return "-";
+  const p = Object.fromEntries(dtf.formatToParts(d).map(x=>[x.type,x.value]));
+  return `${p.day} ${p.month} ${p.year} · ${p.hour}.${p.minute}`;
+};
+const toDate = v => v && typeof v.toDate === "function" ? v.toDate() : (v instanceof Date ? v : null);
+
+/* ---------- hitungan (sama persis dengan aplikasi admin) ---------- */
+function bungaHutang(t){ return Math.floor((t.nominal * (t.bungaPersen||0)) / 100); }
+
+function hitung(members, trx){
+  const per = new Map();
+  const blank = () => ({tab:0, ambil:0, pokok:0, bunga:0, dibayar:0, bagi:0});
+  const get = id => { const k = id ?? "__umum__"; if(!per.has(k)) per.set(k, blank()); return per.get(k); };
+  members.forEach(m => get(m.id));
+  for(const t of trx){
+    if((t.status || "AKTIF") === "DIBATALKAN") continue;
+    const p = get(t.memberId);
+    if(t.jenis === "TABUNGAN") p.tab += t.nominal;
+    else if(t.jenis === "AMBIL") p.ambil += t.nominal;
+    else if(t.jenis === "HUTANG"){ p.pokok += t.nominal; p.bunga += bungaHutang(t); }
+    else if(t.jenis === "BAYAR_HUTANG") p.dibayar += t.nominal;
+    else if(t.jenis === "BAGI_BUNGA") p.bagi += t.nominal;
+  }
+  const tot = {tab:0, ambil:0, pokok:0, bunga:0, dibayar:0, bagi:0, saldo:0, pokokKembali:0, bungaDibayar:0};
+  for(const p of per.values()){
+    p.saldo = p.tab - p.ambil;
+    p.pokokKembali = Math.min(p.dibayar, p.pokok);
+    p.bungaDibayar = Math.min(Math.max(p.dibayar - p.pokok, 0), p.bunga);
+    p.sisaHutang = p.pokok + p.bunga - p.dibayar;
+    for(const k of ["tab","ambil","pokok","bunga","dibayar","bagi","saldo","pokokKembali","bungaDibayar"]) tot[k] += p[k];
+  }
+  return {
+    per,
+    totalTabungan: tot.saldo,
+    hutangBeredar: tot.pokok - tot.pokokKembali,
+    pokokDipinjam: tot.pokok,
+    pokokKembali: tot.pokokKembali,
+    bungaBelumDibayar: tot.bunga - tot.bungaDibayar,
+    bungaSudahDitarik: tot.bagi,
+    bungaTerkumpul: tot.bungaDibayar - tot.bagi,
+    uangKas: tot.tab - tot.ambil - tot.pokok + tot.dibayar - tot.bagi
+  };
+}
+window.__lumbung = { hitung };
+
+/* ---------- state ---------- */
+const S = {
+  phase: "boot",            // boot | login | app
+  tab: "ringkasan",
+  members: [], trx: [], logs: [],
+  loaded: {members:false, trx:false, logs:false},
+  fMember: "", fJenis: "", fBatal: false, fAksi: "",
+  online: navigator.onLine, fromCache: false,
+  error: "", detailId: null
+};
+let api = null;     // { signIn, signOut }
+
+const root = $("#root");
+
+/* ---------- tampilan ---------- */
+function statusPill(){
+  if(DEMO) return `<span class="pill demo">Mode contoh</span>`;
+  const off = !S.online || S.fromCache;
+  return off ? `<span class="pill off">Offline · data tersimpan di HP</span>`
+             : `<span class="pill ok">Online &amp; Tersinkron</span>`;
+}
+
+function shell(inner){
+  return `
+  <header class="top">
+    <div class="brand"><h1>Lumbung Rukun</h1><p>Tabungan Keluarga</p></div>
+    ${DEMO ? "" : `<button class="ghost" data-act="logout">Keluar</button>`}
+  </header>
+  <div class="badges" id="badges">${statusPill()}<span class="pill view">Hanya Lihat</span></div>
+  ${DEMO ? `<div class="banner">Ini data contoh (fiktif). Isi pengaturan Firebase di bagian atas file agar menampilkan data asli.</div>` : ""}
+  <nav class="tabs" role="tablist">
+    ${[["ringkasan","Ringkasan"],["riwayat","Riwayat"],["anggota","Anggota"],["log","Log"]]
+      .map(([k,l]) => `<button class="tab" role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}
+  </nav>
+  <main id="content">${inner}</main>
+  <footer>
+    <div>Lumbung Rukun · v${esc(APP_VERSION)} · hanya lihat</div>
+    <div class="mono">NVL24 AKA Renoval Ramadhan</div>
+  </footer>`;
+}
+
+function renderLogin(msg=""){
+  root.innerHTML = `
+  <div class="login">
+    <h1>Lumbung Rukun</h1>
+    <p class="hint" style="margin:4px 0 16px">Tabungan Keluarga · halaman anggota (hanya lihat)</p>
+    <form class="card" id="loginForm" autocomplete="off">
+      <label for="code">Kode keluarga</label>
+      <input id="code" type="password" inputmode="text" autocomplete="current-password" required>
+      <button class="btn" id="loginBtn" type="submit">Masuk</button>
+      <div class="err" id="loginErr" role="alert">${esc(msg)}</div>
+      <p class="hint">Minta kode keluarga kepada admin. Masuk pertama kali butuh internet; setelah itu kode tidak diminta lagi di perangkat ini.</p>
+    </form>
+  </div>
+  <footer><div class="mono">NVL24 AKA Renoval Ramadhan</div></footer>`;
+  $("#code").focus();
+}
+
+function ready(){ return S.loaded.members && S.loaded.trx && S.loaded.logs; }
+
+function contentHtml(){
+  if(S.error) return `<div class="card"><p class="err">${esc(S.error)}</p></div>`;
+  if(!ready()) return `<div class="skeleton">Memuat data…</div>`;
+  const L = hitung(S.members, S.trx);
+  if(S.tab === "ringkasan") return viewRingkasan(L);
+  if(S.tab === "riwayat") return viewRiwayat();
+  if(S.tab === "anggota") return viewAnggota(L);
+  return viewLog();
+}
+
+function memberName(id){
+  const m = S.members.find(x => x.id === id);
+  if(!m) return id ? "(tidak dikenal)" : "Umum";
+  return m.dihapus ? `${m.nama} (dihapus)` : m.nama;
+}
+
+function viewRingkasan(L){
+  const aktif = S.members.filter(m => !m.dihapus).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
+  return `
+  <section class="card hero">
+    <div class="label">Uang kas saat ini</div>
+    <div class="big mono">${rp(L.uangKas)}</div>
+    <p class="note">Tabungan masuk dikurangi tabungan diambil dan hutang beredar, ditambah pembayaran hutang yang sudah masuk (termasuk bunga).</p>
+  </section>
+  <section class="card">
+    <div class="label">Total tabungan anggota</div>
+    <div class="big mono" style="font-size:22px">${rp(L.totalTabungan)}</div>
+  </section>
+  <section class="card">
+    <div class="label">Hutang beredar (pokok)</div>
+    <div class="big mono" style="font-size:22px">${rp(L.hutangBeredar)}</div>
+    <div class="sub"><span>Pokok dipinjam <b class="mono">${rp(L.pokokDipinjam)}</b></span><span>Pokok sudah kembali <b class="mono">${rp(L.pokokKembali)}</b></span></div>
+  </section>
+  <section class="card amber">
+    <div class="label">Hasil bunga terkumpul (belum ditarik)</div>
+    <div class="big mono" style="font-size:22px">${rp(L.bungaTerkumpul)}</div>
+    <div class="sub"><span>Belum dibayar <b class="mono">${rp(L.bungaBelumDibayar)}</b></span><span>Sudah ditarik <b class="mono">${rp(L.bungaSudahDitarik)}</b></span></div>
+  </section>
+  <section class="card">
+    <h2>Per anggota</h2>
+    ${aktif.length ? aktif.map(m => {
+      const p = L.per.get(m.id);
+      const hut = p.sisaHutang > 0 ? `<span class="out">Hutang ${rp(p.sisaHutang)}</span>` : `Tidak ada hutang`;
+      return `<div class="row"><div class="l"><div class="name">${esc(m.nama)}</div></div>
+        <div class="r"><div class="amt mono">${rp(p.saldo)}</div><div class="meta">${hut}</div></div></div>`;
+    }).join("") : `<div class="empty">Belum ada anggota.</div>`}
+  </section>`;
+}
+
+function viewRiwayat(){
+  let list = S.trx.slice();
+  if(S.fMember) list = list.filter(t => t.memberId === S.fMember);
+  if(S.fJenis) list = list.filter(t => t.jenis === S.fJenis);
+  if(!S.fBatal) list = list.filter(t => (t.status||"AKTIF") !== "DIBATALKAN");
+  list.sort((a,b) => (b.waktu||0) - (a.waktu||0));
+  const mOpts = S.members.slice().sort((a,b)=>a.nama.localeCompare(b.nama,"id"))
+    .map(m => `<option value="${esc(m.id)}" ${S.fMember===m.id?"selected":""}>${esc(m.dihapus ? m.nama+" (dihapus)" : m.nama)}</option>`).join("");
+  const jOpts = Object.entries(JENIS).map(([k,v]) => `<option value="${k}" ${S.fJenis===k?"selected":""}>${v.label}</option>`).join("");
+  return `
+  <div class="filters card">
+    <div><label for="fm">Anggota</label><select id="fm" data-f="fMember"><option value="">Semua</option>${mOpts}</select></div>
+    <div><label for="fj">Jenis</label><select id="fj" data-f="fJenis"><option value="">Semua</option>${jOpts}</select></div>
+    <label class="check"><input type="checkbox" id="fb" data-f="fBatal" ${S.fBatal?"checked":""}> Tampilkan yang dibatalkan</label>
+  </div>
+  <section class="card">
+    ${list.length ? list.map(t => {
+      const j = JENIS[t.jenis] || {label:t.jenis, sign:0};
+      const cls = j.sign > 0 ? "in" : "out";
+      const batal = (t.status||"AKTIF") === "DIBATALKAN";
+      return `<button class="row ${batal?"cancelled":""}" data-detail="${esc(t.id)}">
+        <div class="l"><div class="name"><span class="tag t-${esc(t.jenis)}">${esc(j.label)}</span>${esc(memberName(t.memberId))}${batal?` <span class="tag">Dibatalkan</span>`:""}</div>
+        <div class="meta mono">${tgl(t.waktu)}</div></div>
+        <div class="r amt mono ${cls}">${j.sign>0?"+":"−"}${num(t.nominal)}</div></button>`;
+    }).join("") : `<div class="empty">Tidak ada transaksi.</div>`}
+  </section>`;
+}
+
+function viewAnggota(L){
+  const urut = S.members.slice().sort((a,b) => (a.dihapus?1:0)-(b.dihapus?1:0) || a.nama.localeCompare(b.nama,"id"));
+  return `
+  <section class="card">
+    <h2>Anggota terdaftar (${S.members.filter(m=>!m.dihapus).length})</h2>
+    ${urut.length ? urut.map(m => {
+      const p = L.per.get(m.id) || {saldo:0, sisaHutang:0};
+      return `<div class="row ${m.dihapus?"cancelled":""}"><div class="l"><div class="name">${esc(m.nama)}${m.dihapus?` <span class="tag">dihapus</span>`:""}</div>
+        <div class="meta">Dibuat ${tgl(m.dibuat)}</div></div>
+        <div class="r"><div class="amt mono">${rp(p.saldo)}</div>
+        <div class="meta">${p.sisaHutang>0?`<span class="out">Hutang ${rp(p.sisaHutang)}</span>`:"Tidak ada hutang"}</div></div></div>`;
+    }).join("") : `<div class="empty">Belum ada anggota.</div>`}
+  </section>`;
+}
+
+function viewLog(){
+  let list = S.logs.slice().sort((a,b) => (b.waktu||0) - (a.waktu||0));
+  if(S.fAksi) list = list.filter(l => l.aksi === S.fAksi);
+  const aOpts = Object.entries(AKSI).map(([k,v]) => `<option value="${k}" ${S.fAksi===k?"selected":""}>${v}</option>`).join("");
+  return `
+  <div class="filters card"><div style="grid-column:1/-1"><label for="fa">Jenis perubahan</label>
+    <select id="fa" data-f="fAksi"><option value="">Semua</option>${aOpts}</select></div></div>
+  <section class="card">
+    ${list.length ? list.map(l => `<div class="logitem"><div class="meta mono">${tgl(l.waktu)} · <span class="tag">${esc(AKSI[l.aksi]||l.aksi)}</span></div>
+      <div>${esc(l.ringkasan)}</div>${l.alasan?`<div class="meta">Alasan: ${esc(l.alasan)}</div>`:""}</div>`).join("")
+      : `<div class="empty">Belum ada catatan perubahan.</div>`}
+  </section>`;
+}
+
+function sheetHtml(t){
+  const j = JENIS[t.jenis] || {label:t.jenis, sign:0};
+  const batal = (t.status||"AKTIF") === "DIBATALKAN";
+  const rows = [
+    ["Jenis", j.label], ["Anggota", memberName(t.memberId)], ["Nominal", rp(t.nominal)]
+  ];
+  if(t.jenis === "HUTANG"){
+    const b = bungaHutang(t);
+    rows.push(["Bunga", `${t.bungaPersen||0}% = ${rp(b)}`], ["Total yang harus dibayar", rp(t.nominal + b)]);
+  }
+  rows.push(["Waktu", tgl(t.waktu)]);
+  if(t.catatan) rows.push(["Catatan", t.catatan]);
+  rows.push(["Status", batal ? "Dibatalkan" : "Aktif"]);
+  if(batal && t.alasanBatal) rows.push(["Alasan batal", t.alasanBatal]);
+  if((t.versi||1) > 1) rows.push(["Versi", `${t.versi} (diubah ${tgl(t.diubahPada)})`]);
+  const hist = S.logs.filter(l => l.refId === t.id).sort((a,b)=>(b.waktu||0)-(a.waktu||0));
+  return `<div class="overlay" data-close="1"><div class="sheet" role="dialog" aria-modal="true" aria-label="Detail transaksi">
+    <div class="head"><h2 style="margin:0">Detail transaksi</h2><button class="ghost" data-close="1">Tutup</button></div>
+    ${rows.map(([k,v]) => `<div class="kv"><span>${esc(k)}</span><span class="${k==="Nominal"?"mono":""}">${esc(v)}</span></div>`).join("")}
+    <h2 style="margin-top:16px">Riwayat perubahan</h2>
+    ${hist.length ? hist.map(l => `<div class="logitem"><div class="meta mono">${tgl(l.waktu)} · ${esc(AKSI[l.aksi]||l.aksi)}</div>
+      <div>${esc(l.ringkasan)}</div>${l.alasan?`<div class="meta">Alasan: ${esc(l.alasan)}</div>`:""}</div>`).join("")
+      : `<div class="meta">Tidak ada perubahan sejak dicatat.</div>`}
+  </div></div>`;
+}
+
+function renderApp(){
+  root.innerHTML = shell(contentHtml());
+  syncSheet();
+}
+function renderContent(){
+  if(S.phase !== "app") return;
+  const c = $("#content"); if(!c){ renderApp(); return; }
+  c.innerHTML = contentHtml();
+  const b = $("#badges"); if(b) b.innerHTML = statusPill() + `<span class="pill view">Hanya Lihat</span>`;
+  syncSheet();
+}
+function syncSheet(){
+  const old = $("#sheetHost"); if(old) old.remove();
+  if(!S.detailId) return;
+  const t = S.trx.find(x => x.id === S.detailId);
+  if(!t){ S.detailId = null; return; }
+  const host = document.createElement("div"); host.id = "sheetHost"; host.innerHTML = sheetHtml(t);
+  document.body.appendChild(host);
+}
+
+/* ---------- interaksi ---------- */
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-tab]");
+  if(tab){ S.tab = tab.dataset.tab; renderApp(); return; }
+  const det = e.target.closest("[data-detail]");
+  if(det){ S.detailId = det.dataset.detail; syncSheet(); return; }
+  const cl = e.target.closest("[data-close]");
+  if(cl && (cl.classList.contains("overlay") ? e.target === cl : true)){ S.detailId = null; syncSheet(); return; }
+  if(e.target.closest("[data-act=logout]") && api){ api.signOut(); }
+});
+document.addEventListener("change", e => {
+  const f = e.target.closest("[data-f]"); if(!f) return;
+  S[f.dataset.f] = f.type === "checkbox" ? f.checked : f.value;
+  renderContent();
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && S.detailId){ S.detailId = null; syncSheet(); }});
+addEventListener("online", () => { S.online = true; renderContent(); });
+addEventListener("offline", () => { S.online = false; renderContent(); });
+
+/* ---------- data contoh ---------- */
+function demoData(){
+  const D = (s) => new Date(s);
+  S.members = [
+    {id:"m1", nama:"Eko",   dibuat:D("2026-12-04T19:39:16+07:00"), dihapus:false},
+    {id:"m2", nama:"Lala",  dibuat:D("2026-11-09T02:29:21+07:00"), dihapus:false},
+    {id:"m3", nama:"Noval", dibuat:D("2026-12-04T19:40:48+07:00"), dihapus:false},
+    {id:"m4", nama:"Nurul", dibuat:D("2026-12-04T19:40:55+07:00"), dihapus:false}
+  ];
+  S.trx = [
+    {id:"t1", memberId:"m1", jenis:"TABUNGAN", nominal:100000, waktu:D("2026-12-04T19:39:56+07:00"), status:"AKTIF", versi:1},
+    {id:"t2", memberId:"m2", jenis:"TABUNGAN", nominal:20000,  waktu:D("2026-11-08T19:34:00+07:00"), status:"AKTIF", versi:1},
+    {id:"t3", memberId:"m3", jenis:"TABUNGAN", nominal:75000,  waktu:D("2026-12-04T19:40:01+07:00"), status:"AKTIF", versi:1},
+    {id:"t4", memberId:"m4", jenis:"TABUNGAN", nominal:75000,  waktu:D("2026-12-04T19:41:41+07:00"), status:"AKTIF", versi:2, diubahPada:D("2026-12-04T19:50:00+07:00"), catatan:"Setoran awal"},
+    {id:"t5", memberId:"m1", jenis:"TABUNGAN", nominal:5000,   waktu:D("2026-12-05T08:00:00+07:00"), status:"DIBATALKAN", alasanBatal:"Salah anggota", versi:1}
+  ];
+  S.logs = [
+    {id:"l1", waktu:D("2026-12-04T19:50:00+07:00"), aksi:"UBAH", refId:"t4", ringkasan:"Ubah tabungan Nurul: Rp 70.000 menjadi Rp 75.000", alasan:"Salah ketik nominal"},
+    {id:"l2", waktu:D("2026-12-05T08:05:00+07:00"), aksi:"BATALKAN", refId:"t5", ringkasan:"Batalkan tabungan Eko Rp 5.000", alasan:"Salah anggota"}
+  ];
+  S.loaded = {members:true, trx:true, logs:true};
+  S.phase = "app";
+  renderApp();
+}
+
+/* ---------- Firebase ---------- */
+const AUTH_ERR = {
+  "auth/invalid-credential":"Kode keluarga salah.",
+  "auth/wrong-password":"Kode keluarga salah.",
+  "auth/user-not-found":"Kode keluarga salah.",
+  "auth/invalid-email":"Pengaturan email anggota belum benar. Hubungi admin.",
+  "auth/network-request-failed":"Tidak ada internet. Masuk pertama kali butuh internet.",
+  "auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi beberapa menit lagi."
+};
+
+async function startFirebase(){
+  const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [A, Au, F] = await Promise.all([
+    import(base+"firebase-app.js"), import(base+"firebase-auth.js"), import(base+"firebase-firestore.js")
+  ]);
+  const app = A.initializeApp(FIREBASE_CONFIG);
+  const auth = Au.getAuth(app);
+  try{ await Au.setPersistence(auth, Au.browserLocalPersistence); }catch(_){}
+  let db;
+  try{ db = F.initializeFirestore(app, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); }
+  catch(_){ db = F.initializeFirestore(app, {}); }
+
+  let unsubs = [];
+  const stop = () => { unsubs.forEach(u => u()); unsubs = []; };
+  const reset = () => { S.members=[]; S.trx=[]; S.logs=[]; S.loaded={members:false,trx:false,logs:false}; S.error=""; S.detailId=null; };
+
+  const listen = (name, key, map) => F.onSnapshot(F.collection(db, name), {includeMetadataChanges:true},
+    snap => {
+      S[key] = snap.docs.map(d => map({id:d.id, ...d.data()}));
+      S.loaded[name==="transactions"?"trx":name==="log"?"logs":"members"] = true;
+      S.fromCache = snap.metadata.fromCache;
+      renderContent();
+    },
+    err => {
+      S.error = err.code === "permission-denied"
+        ? "Akun ini tidak punya izin membaca data. Hubungi admin (cek aturan Firestore)."
+        : "Gagal memuat data: " + (err.message || err.code);
+      renderContent();
+    });
+
+  Au.onAuthStateChanged(auth, user => {
+    stop();
+    if(!user){ reset(); S.phase = "login"; renderLogin(); return; }
+    reset(); S.phase = "app"; renderApp();
+    unsubs.push(
+      listen("members","members", m => ({...m, dibuat: toDate(m.dibuat)})),
+      listen("transactions","trx", t => ({...t, waktu: toDate(t.waktu), diubahPada: toDate(t.diubahPada), dibuat: toDate(t.dibuat)})),
+      listen("log","logs", l => ({...l, waktu: toDate(l.waktu)}))
+    );
+  });
+
+  api = { signOut: () => Au.signOut(auth) };
+
+  document.addEventListener("submit", async e => {
+    if(e.target.id !== "loginForm") return;
+    e.preventDefault();
+    const btn = $("#loginBtn"), err = $("#loginErr"), code = $("#code").value;
+    btn.disabled = true; btn.textContent = "Memeriksa…"; err.textContent = "";
+    try{
+      await Au.signInWithEmailAndPassword(auth, MEMBER_EMAIL, code);
+    }catch(ex){
+      err.textContent = AUTH_ERR[ex.code] || ("Gagal masuk (" + (ex.code || "error") + ").");
+      btn.disabled = false; btn.textContent = "Masuk";
+    }
+  });
+}
+
+/* ---------- mulai ---------- */
+if(DEMO){ demoData(); }
+else{
+  root.innerHTML = `<div class="skeleton">Memuat…</div>`;
+  startFirebase().catch(err => {
+    root.innerHTML = `<div class="login"><div class="card"><p class="err">Tidak bisa memuat Firebase. Periksa koneksi internet lalu muat ulang halaman.</p><p class="hint">${esc(err.message||"")}</p></div></div>`;
+  });
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
